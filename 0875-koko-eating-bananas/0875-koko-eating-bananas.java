@@ -1,68 +1,33 @@
 class Solution {
-
-public static int  hours(int k,int arr[]){
-
-    int hrs=0;
-    int rem=0;
-    int rem1=0;
-
-    int count =0;
-
-
-        for(int i=0;i<arr.length;i++){
-            rem1=arr[i]%k;
-            rem=arr[i]/k;
-
-            if(rem1!=0){
-                rem++;
-
-            }
-
-            hrs=hrs+rem;
-
-        }
-
-
-       
-    
-  
-            
-    
-         
-
-    
-  
-
-
- return hrs;
-
-
-
-}
     public int minEatingSpeed(int[] piles, int h) {
-            int ans=0;
-        int max=0;
-        for(int i=0;i<piles.length;i++){
-            max=Math.max(max,piles[i]);
+        int low = 1;
+        int high = 0;
 
-
+        // 1. Find the maximum pile size
+        for (int pile : piles) {
+            high = Math.max(high, pile);
         }
-        if(h==1000000000){
-            return 3;
-        }
-        int l=1;int r=max;
 
-        while(l<=r){
-            int mid=l+(r-l)/2;
+        int ans = high;
 
-            if(hours(mid,piles)<=h){
-                ans=mid;
-                r=mid-1;
+        // 2. Binary search for the minimum valid eating speed
+        while (low <= high) {
+            int mid = low + (high - low) / 2; // 'mid' is the eating speed (k)
+            long totalHours = 0;              // Use 'long' to prevent integer overflow
 
-            }else{
-                l=mid+1;
+            for (int pile : piles) {
+                // Cast to double so Math.ceil works properly (or use: (pile + mid - 1) / mid)
+                totalHours += Math.ceil((double) pile / mid);
+            }
+
+            if (totalHours <= h) {
+                ans = mid;        // Valid speed found; try to find an even slower speed
+                high = mid - 1;
+            } else {
+                low = mid + 1;    // Too slow (took > h hours); must eat faster
             }
         }
+
         return ans;
     }
 }
